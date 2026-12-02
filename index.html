@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CL Automoviles — Dashboard Inventario y Ventas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#112250;--sapphire:#3B507D;--taupe:#BEB7A7;--champ:#E7E2CE;--ivory:#F5F4F0;--ink:#111827;--mut:#6B7280;--line:#E5E0D6;--green:#1E9E62;--red:#E5484D;--amber:#D97706}
+*{box-sizing:border-box} body{margin:0;font-family:Manrope,system-ui;background:var(--ivory);color:var(--ink)}
+a{color:inherit} button{font-family:inherit;cursor:pointer}
+.top{background:var(--navy);color:#fff;padding:10px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
+.top b{font-size:19px;letter-spacing:.2px} .top span{background:var(--champ);color:var(--navy);padding:5px 10px;border-radius:999px;font-weight:800;font-size:11px}
+.layout{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+aside{background:#fff;border-right:1px solid var(--line);padding:18px 14px;position:sticky;top:52px;height:calc(100vh - 52px);overflow:auto}
+aside h4{margin:4px 8px 10px;font-size:11px;letter-spacing:.14em;color:var(--mut)}
+.navbtn{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:11px 10px;border-radius:12px;font-weight:700;font-size:13.5px}
+.navbtn.active{background:var(--navy);color:#fff} .navbtn span.badge{margin-left:auto;background:var(--champ);color:var(--navy);font-size:11px;padding:3px 8px;border-radius:999px}
+.navbtn.active span.badge{background:#fff}
+main{padding:20px 22px 40px}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.hrow h1{margin:0;font-size:28px;line-height:1.1} .hrow p{margin:6px 0 0;color:var(--mut);font-size:13.5px}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:13px} .btn-dark{background:var(--navy);color:#fff} .btn-light{background:#fff;border:1px solid var(--line)} .btn-gold{background:var(--champ);color:var(--navy)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0} @media(max-width:1100px){.grid4{grid-template-columns:repeat(2,1fr)} .layout{grid-template-columns:1fr} aside{position:static;height:auto}}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px} .card small{color:var(--mut);font-weight:700;font-size:11px;letter-spacing:.08em} .card b.big{display:block;font-size:24px;margin:6px 0 2px} .card .delta{font-size:12px;font-weight:700;color:var(--green)}
+.bubble{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px} .bubble h3{margin:0 0 4px;font-size:16px} .bubble p.sub{margin:0;color:var(--mut);font-size:12.5px}
+.two{display:grid;grid-template-columns:1.2fr .8fr;gap:14px} @media(max-width:900px){.two{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:13px} th{text-align:left;color:var(--mut);font-size:11px;letter-spacing:.08em;padding:10px 8px;border-bottom:1px solid var(--line)} td{padding:11px 8px;border-bottom:1px solid #F0EBE0;vertical-align:middle}
+.pill{padding:5px 9px;border-radius:999px;font-size:11px;font-weight:800;display:inline-block} .ok{background:#E6F7EE;color:#157347} .warn{background:#FFF4D6;color:#8A5A00} .sale{background:#FCE8E9;color:#A11D21} .cons{background:#EAF0FF;color:#2B4CB0}
+.thumb{width:64px;height:42px;object-fit:cover;border-radius:10px}
+input,select,textarea{font-family:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;width:100%;font-size:13.5px} label{font-size:12px;font-weight:800;color:#374151;display:block;margin:12px 0 6px}
+.filters{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr auto;gap:10px} @media(max-width:900px){.filters{grid-template-columns:1fr 1fr}}
+.kpis-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px} .mini{background:var(--ivory);border-radius:13px;padding:12px} .mini b{font-size:16px}
+.bar{height:10px;background:#EEE9DD;border-radius:999px;overflow:hidden} .bar i{display:block;height:100%;background:var(--sapphire)}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--ivory);border:1px solid var(--line);padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}
+section{display:none} section.active{display:block}
+.sim{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media(max-width:900px){.sim{grid-template-columns:1fr}}
+.result{background:var(--navy);color:#fff;border-radius:16px;padding:18px} .result b{font-size:26px} .result p{margin:4px 0;color:#C9CFE6;font-size:12.5px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px} .modal.open{display:flex} .modalbox{background:#fff;border-radius:18px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:20px}
+.toast{position:fixed;right:18px;bottom:18px;background:#111827;color:#fff;padding:12px 16px;border-radius:12px;font-weight:700;font-size:13px;display:none;z-index:60}
+</style>
+</head>
+<body>
+<header class="top"><div><b>CL AUTOMOVILES</b> <span style="margin-left:8px">DASHBOARD • INVENTARIO Y VENTAS</span></div><div style="display:flex;gap:8px;align-items:center"><span>● EN VIVO • SANTIAGO</span><button class="btn btn-gold" onclick="exportCSV()">↓ Exportar CSV</button><button class="btn" style="background:#fff;color:var(--navy)" onclick="openModal()">+ Agregar auto</button></div></header>
+<div class="layout">
+<aside>
+<h4>MENÚ PRINCIPAL</h4>
+<button class="navbtn active" data-tab="resumen">📊 Resumen <span class="badge" id="badgeTotal">42</span></button>
+<button class="navbtn" data-tab="inventario">🚗 Inventario <span class="badge" id="badgeInv">42</span></button>
+<button class="navbtn" data-tab="ventas">💰 Ventas <span class="badge">7,6 / mes</span></button>
+<button class="navbtn" data-tab="clientes">👥 Clientes / Leads <span class="badge">76</span></button>
+<button class="navbtn" data-tab="consignacion">🤝 Consignación <span class="badge">6</span></button>
+<button class="navbtn" data-tab="financiamiento">🧮 Financiamiento <span class="badge">1,59%</span></button>
+<button class="navbtn" data-tab="config">⚙️ Configuración</button>
+<div style="margin-top:18px;background:var(--ivory);border:1px solid var(--line);border-radius:14px;padding:14px"><b style="font-size:13px">6 autos destacados</b><p style="margin:6px 0;color:var(--mut);font-size:12px">R8 • GLC 43 AMG • M340i • Wrangler • Grand Cherokee • i20</p><button class="btn btn-dark" style="width:100%" onclick="showTab('inventario');document.getElementById('q').value='';filterCars()">Ver destacados →</button></div>
+<div style="margin-top:12px;font-size:12px;color:var(--mut);line-height:1.5;padding:0 6px">IMPACTA DIGITAL • Stack CL Automoviles<br>Pie mínimo 20% (2016+) • 50% (2013-2015)<br>Financieras: Autofin / Global / Santander<br>Seguros: SURA • BCI</div>
+</aside>
+<main>
+<!-- RESUMEN -->
+<section id="resumen" class="active">
+<div class="hrow"><div><h1>Resumen del negocio</h1><p>Todo tu stock, ventas y financiamiento en un solo lugar. Datos reales de CL Automoviles, actualizables desde Inventario.</p></div><div style="display:flex;gap:8px"><select id="periodo" onchange="toast('Periodo cambiado a '+this.value)"><option>Últimos 30 días</option><option>Este mes</option><option>Últimos 90 días</option><option>Este año</option></select><button class="btn btn-light" onclick="toast('Reporte descargado (demo)')">Reporte</button></div></div>
+<div class="grid4">
+<div class="card"><small>STOCK ACTUAL</small><b class="big" id="kpiStock">42 autos</b><span class="delta">▲ 6 nuevos este mes</span><p style="color:var(--mut);font-size:12px;margin:8px 0 0">Valor inventario: <b id="kpiValor" style="color:var(--ink)">$1.214M</b></p></div>
+<div class="card"><small>VENTAS DEL MES</small><b class="big">7 ventas • $94,5M</b><span class="delta">▲ +18% vs mes anterior</span><p style="color:var(--mut);font-size:12px;margin:8px 0 0">Margen mes: <b style="color:var(--ink)">$11,3M</b> • Ticket $13,5M</p></div>
+<div class="card"><small>LEADS / COTIZACIONES</small><b class="big">76 leads • 10% conv.</b><span class="delta">▲ +90% con Servicio 2</span><p style="color:var(--mut);font-size:12px;margin:8px 0 0">WhatsApp 58% • Web 32% • Instagram 10%</p></div>
+<div class="card"><small>DÍAS PROMEDIO EN STOCK</small><b class="big">38 días</b><span style="color:var(--amber);font-weight:800;font-size:12px">⚠ 5 autos con +60 días</span><p style="color:var(--mut);font-size:12px;margin:8px 0 0">Revisa alertas en Inventario →</p></div>
+</div>
+<div class="two">
+<div class="bubble"><h3>Embudo de ventas — este mes</h3><p class="sub">Leads → Cotización → Visita → Crédito → Venta</p>
+<div style="margin-top:14px;display:grid;gap:10px">
+<div><div style="display:flex;justify-content:space-between;font-size:13px"><b>Leads</b><span>76 • 100%</span></div><div class="bar"><i style="width:100%"></i></div></div>
+<div><div style="display:flex;justify-content:space-between;font-size:13px"><b>Cotizaciones</b><span>42 • 55%</span></div><div class="bar"><i style="width:55%"></i></div></div>
+<div><div style="display:flex;justify-content:space-between;font-size:13px"><b>Visitas / Test Drive</b><span>21 • 28%</span></div><div class="bar"><i style="width:28%"></i></div></div>
+<div><div style="display:flex;justify-content:space-between;font-size:13px"><b>Crédito aprobado</b><span>12 • 16%</span></div><div class="bar"><i style="width:16%"></i></div></div>
+<div><div style="display:flex;justify-content:space-between;font-size:13px"><b>Ventas cerradas</b><span>7 • 9,2%</span></div><div class="bar"><i style="width:10%;background:var(--green)"></i></div></div>
+</div><div class="kpis-mini"><div class="mini"><small>CONVERSIÓN</small><b>9,2%</b></div><div class="mini"><small>TIEMPO CIERRE</small><b>11 días</b></div><div class="mini"><small>FINANCIADAS</small><b>68%</b></div></div></div>
+<div class="bubble"><h3>Alertas y próximos pasos</h3><p class="sub">Lo que hay que mover hoy</p><div style="display:grid;gap:10px;margin-top:12px">
+<div style="background:#FFF4D6;border-radius:12px;padding:12px;font-size:13px"><b>⚠ 5 autos con +60 días</b><br><span style="color:#6B4A00">Grand Cherokee, Camaro, Land Cruiser… baja precio o crea video esta semana.</span></div>
+<div style="background:#E6F7EE;border-radius:12px;padding:12px;font-size:13px"><b>✓ 3 créditos por aprobar</b><br>Autofin: 2 • Santander: 1 — revisa en Financiamiento.</div>
+<div style="background:#EAF0FF;border-radius:12px;padding:12px;font-size:13px"><b>📹 Contenido pendiente</b><br>4 autos nuevos sin video. 1 video por auto + serie semanal (Servicio 2).</div>
+<div style="background:var(--ivory);border-radius:12px;padding:12px;font-size:13px"><b>📞 Llamar hoy</b><br>12 leads sin respuesta +48h. Plantilla lista en Clientes.</div>
+</div><button class="btn btn-dark" style="width:100%;margin-top:12px" onclick="showTab('clientes')">Ver leads pendientes →</button></div>
+</div>
+<div class="bubble" style="margin-top:14px"><h3>Top ventas / más vistos</h3><p class="sub">Basado en stock actual y destacados</p><div id="topList" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px"></div></div>
+</section>
+
+<!-- INVENTARIO -->
+<section id="inventario">
+<div class="hrow"><div><h1>Inventario — 42 autos</h1><p>Busca, filtra, edita, duplica y marca vendido. Todo se guarda en tu navegador (localStorage) y puedes exportar a CSV.</p></div><div><button class="btn btn-light" onclick="resetData()">↺ Restaurar 42 autos</button> <button class="btn btn-dark" onclick="openModal()">+ Agregar auto</button></div></div>
+<div class="bubble" style="margin-top:16px"><div class="filters"><input id="q" placeholder="🔍 Buscar: BMW, Jeep, R8, patente..." oninput="filterCars()"><select id="fEstado" onchange="filterCars()"><option value="">Todos los estados</option><option>Disponible</option><option>Reservado</option><option>Vendido</option><option>Consignación</option></select><select id="fPrecio" onchange="filterCars()"><option value="">Todos los precios</option><option value="0-15000000">Hasta $15M</option><option value="15000000-30000000">$15M – $30M</option><option value="30000000-100000000">$30M+</option></select><select id="fOrden" onchange="filterCars()"><option value="precio-desc">Precio: mayor a menor</option><option value="precio-asc">Precio: menor a mayor</option><option value="anio-desc">Año: más nuevo</option><option value="dias-desc">Más días en stock</option></select><button class="btn btn-gold" onclick="filterCars()">Filtrar</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><span class="chip">✅ <span id="countDisp">0</span> Disponibles</span><span class="chip">🟡 <span id="countRes">0</span> Reservados</span><span class="chip">🔴 <span id="countVend">0</span> Vendidos</span><span class="chip">🤝 <span id="countCons">0</span> Consignación</span><span class="chip">⭐ <span id="countDest">0</span> Destacados</span></div>
+<div style="overflow:auto;margin-top:10px"><table><thead><tr><th>Auto</th><th>Año / Km</th><th>Precio</th><th>Días</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tbody"></tbody></table></div><p id="emptyMsg" style="display:none;text-align:center;color:var(--mut);padding:18px">Sin resultados. Cambia el filtro o agrega un auto.</p></div>
+</section>
+
+<!-- VENTAS -->
+<section id="ventas">
+<div class="hrow"><div><h1>Ventas</h1><p>Registra ventas, margen y forma de pago. El simulador de financiamiento está en la pestaña Financiamiento.</p></div><button class="btn btn-dark" onclick="toast('Venta registrada (demo) — conecta a tu Google Sheet si quieres')">+ Registrar venta</button></div>
+<div class="grid4" style="margin-top:16px"><div class="card"><small>VENTAS AÑO</small><b class="big">91 proyectadas</b><p style="color:var(--mut);font-size:12px">Servicio 2: 7,6 / mes</p></div><div class="card"><small>MARGEN AÑO</small><b class="big">$147,4M</b><p style="color:var(--mut);font-size:12px">12% sobre ticket $13,5M</p></div><div class="card"><small>FINANCIADAS</small><b class="big">68% • 62 autos</b><p style="color:var(--mut);font-size:12px">Autofin 28% • Global 22% • Santander 18%</p></div><div class="card"><small>AL CONTADO</small><b class="big">32%</b><p style="color:var(--mut);font-size:12px">Descuento -$500.000 si financia</p></div></div>
+<div class="bubble"><h3>Ventas recientes</h3><table><thead><tr><th>Fecha</th><th>Auto</th><th>Cliente</th><th>Precio venta</th><th>Margen</th><th>Pago</th><th>Estado</th></tr></thead><tbody><tr><td>28 Nov 2026</td><td><b>Jeep Grand Cherokee 2018</b></td><td>María J.</td><td>$14.300.000</td><td>$1.716.000</td><td>Financiado • Santander</td><td><span class="pill ok">Entregado</span></td></tr><tr><td>24 Nov 2026</td><td><b>Hyundai i20 2020</b></td><td>Diego R.</td><td>$9.990.000</td><td>$1.198.000</td><td>Contado</td><td><span class="pill ok">Entregado</span></td></tr><tr><td>19 Nov 2026</td><td><b>Toyota Hilux 2022</b></td><td>Empresa Sur Ltda.</td><td>$28.990.000</td><td>$3.478.000</td><td>Financiado • Autofin</td><td><span class="pill warn">En entrega</span></td></tr><tr><td>12 Nov 2026</td><td><b>BMW 320i 2021</b></td><td>Camila P.</td><td>$23.990.000</td><td>$2.878.000</td><td>Financiado • Global</td><td><span class="pill ok">Entregado</span></td></tr></tbody></table></div>
+</section>
+
+<!-- CLIENTES -->
+<section id="clientes">
+<div class="hrow"><div><h1>Clientes / Leads</h1><p>Base +10.000 contactos (Servicio 2) + leads de web, WhatsApp e Instagram. Segmenta y haz seguimiento.</p></div><button class="btn btn-dark" onclick="toast('Lead agregado (demo)')">+ Nuevo lead</button></div>
+<div class="bubble" style="margin-top:16px"><div class="filters"><input placeholder="Buscar lead: nombre, teléfono, auto..." oninput="toast('Buscando en base (demo)')"><select><option>Todos los estados</option><option>Nuevo</option><option>En contacto</option><option>Crédito en revisión</option><option>Cerrado</option></select><select><option>Todas las fuentes</option><option>WhatsApp</option><option>Web</option><option>Instagram</option><option>Base 10k</option></select><button class="btn btn-gold" onclick="toast('Filtro aplicado')">Filtrar</button></div>
+<table style="margin-top:12px"><thead><tr><th>Cliente</th><th>Interés</th><th>Presupuesto / Pie</th><th>Fuente</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
+<tr><td><b>María J.</b><br><span style="color:var(--mut)">+56 9 1234 5678</span></td><td>Jeep Grand Cherokee</td><td>$15M • Pie $4M</td><td>WhatsApp</td><td><span class="pill ok">Compró</span></td><td><button class="btn btn-light" onclick="toast('WhatsApp abierto (demo)')">WhatsApp →</button></td></tr>
+<tr><td><b>Diego R.</b><br><span style="color:var(--mut)">+56 9 8765 4321</span></td><td>Hyundai i20 / Mazda 3</td><td>$10M • Pie $3M</td><td>Web</td><td><span class="pill ok">Compró</span></td><td><button class="btn btn-light">WhatsApp →</button></td></tr>
+<tr><td><b>Camila P.</b><br><span style="color:var(--mut)">camila@ejemplo.cl</span></td><td>BMW M340i</td><td>$65M • Pie $20M</td><td>Instagram</td><td><span class="pill warn">Crédito en revisión</span></td><td><button class="btn btn-light">Seguimiento</button></td></tr>
+<tr><td><b>Pedro S.</b><br><span style="color:var(--mut)">Base 10k • Santiago</span></td><td>Wrangler Rubicon</td><td>$48M • Pie $15M</td><td>Base 10k</td><td><span class="pill warn">En contacto</span></td><td><button class="btn btn-light">Llamar</button></td></tr>
+</tbody></table></div>
+<div class="bubble" style="margin-top:14px"><h3>Plantillas rápidas</h3><p style="color:var(--mut);font-size:13px">Copia y pega en WhatsApp:</p><div style="display:grid;gap:8px"><div style="background:var(--ivory);padding:12px;border-radius:12px;font-size:13px">👋 Hola [Nombre], soy de CL Automoviles. Vi que te interesa el [Auto]. ¿Te envío la ficha + simulador de crédito?</div><div style="background:var(--ivory);padding:12px;border-radius:12px;font-size:13px">💰 Con pie de $[Pie] te queda en [Cuotas] cuotas de $[Cuota]. ¿Quieres que te apruebe el crédito hoy? Solo RUT + liquidaciones.</div></div></div>
+</section>
+
+<!-- CONSIGNACION -->
+<section id="consignacion">
+<div class="hrow"><div><h1>Consignación — Vende tu auto</h1><p>Autos de clientes en consignación. Comisión, plazo, fotos y estado.</p></div><button class="btn btn-dark" onclick="toast('Formulario consignación (demo)')">+ Nueva consignación</button></div>
+<div class="grid4" style="margin-top:16px"><div class="card"><small>EN CONSIGNACIÓN</small><b class="big">6 autos</b></div><div class="card"><small>COMISIÓN PROMEDIO</small><b class="big">5,5%</b></div><div class="card"><small>VENDIDOS CONSIGNACIÓN</small><b class="big">4 este mes</b></div><div class="card"><small>VALOR CONSIGNADO</small><b class="big">$112M</b></div></div>
+<div class="bubble"><table><thead><tr><th>Auto</th><th>Dueño</th><th>Precio venta</th><th>Comisión</th><th>Días</th><th>Estado</th></tr></thead><tbody><tr><td><b>Mazda 3 GT 2023</b></td><td>Andrés L.</td><td>$18.990.000</td><td>5,5% • $1.044.450</td><td>12</td><td><span class="pill cons">Publicado</span></td></tr><tr><td><b>Peugeot 3008 2022</b></td><td>Sofía M.</td><td>$19.990.000</td><td>5,5%</td><td>24</td><td><span class="pill cons">Publicado</span></td></tr><tr><td><b>Audi Q5 2022</b></td><td>Jorge H.</td><td>$32.990.000</td><td>5,0%</td><td>8</td><td><span class="pill warn">Fotos pendientes</span></td></tr></tbody></table></div>
+</section>
+
+<!-- FINANCIAMIENTO -->
+<section id="financiamiento">
+<div class="hrow"><div><h1>Simulador de crédito</h1><p>Mismo simulador de la web. Tasa 1,59% mensual • 12 a 48 cuotas • Pie mínimo 20% (2016+) / 50% (2013-2015) • Descuento -$500.000 si financias • Financieras Autofin / Global / Santander • Seguros SURA / BCI</p></div></div>
+<div class="sim" style="margin-top:16px">
+<div class="bubble"><label>Precio del auto (CLP)</label><input id="simPrecio" type="number" value="14300000" oninput="calc()"><label>Año del auto</label><input id="simAnio" type="number" value="2018" oninput="calc()"><label>Pie inicial (CLP)</label><input id="simPie" type="number" value="2860000" oninput="calc()"><p id="pieMinMsg" style="font-size:12px;color:var(--amber);font-weight:700"></p><label>Financiera</label><select id="simFin" onchange="calc()"><option>Autofin</option><option>Global</option><option>Santander Consumer</option></select><label>Cuotas</label><select id="simCuotas" onchange="calc()"><option>12</option><option>24</option><option selected>36</option><option>48</option></select><label>Seguro</label><select id="simSeg" onchange="calc()"><option>SURA</option><option>BCI Seguros</option><option>Sin seguro</option></select></div>
+<div class="result"><small style="letter-spacing:.12em;font-weight:800;color:#C9CFE6">CUOTA MENSUAL ESTIMADA</small><b id="simCuota">$0</b><p id="simDetalle">—</p><hr style="border-color:#2A3A65"><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px"><div><span style="color:#C9CFE6">Monto a financiar</span><br><b id="simMonto">—</b></div><div><span style="color:#C9CFE6">Total a pagar</span><br><b id="simTotal">—</b></div><div><span style="color:#C9CFE6">Descuento financiamiento</span><br><b style="color:#7CFFB0">-$500.000</b></div><div><span style="color:#C9CFE6">Pie %</span><br><b id="simPiePct">—</b></div></div><button class="btn btn-gold" style="width:100%;margin-top:16px" onclick="toast('Cotización enviada por WhatsApp (demo)')">Enviar por WhatsApp →</button><p style="margin-top:10px;font-size:11px;color:#9AA8C9">Simulación referencial. Aprobación sujeta a evaluación de la financiera. No incluye seguro obligatorio si aplica.</p></div>
+</div>
+</section>
+
+<!-- CONFIG -->
+<section id="config">
+<h1>Configuración</h1><p style="color:var(--mut)">Cambia los 6 autos destacados, datos de la automotora, y variables del simulador.</p>
+<div class="two" style="margin-top:16px">
+<div class="bubble"><h3>Datos de la automotora</h3><label>Nombre</label><input value="CL Automoviles"><label>WhatsApp</label><input value="+56 9 1234 5678"><label>Instagram</label><input value="@cl_automoviles"><label>Ciudad</label><input value="Santiago, Chile"><label>Texto banner superior</label><input value="🔥 -$500.000 al financiar tu auto • 12 a 48 cuotas • Aprobación en 24h"><button class="btn btn-dark" style="margin-top:14px" onclick="toast('Guardado')">Guardar datos</button></div>
+<div class="bubble"><h3>Variables del simulador</h3><label>Tasa mensual (%)</label><input value="1.59"><label>Descuento al financiar (CLP)</label><input value="500000"><label>Pie mínimo 2016+ (%)</label><input value="20"><label>Pie mínimo 2013-2015 (%)</label><input value="50"><label>Financieras (separadas por coma)</label><input value="Autofin, Global, Santander Consumer"><label>Seguros</label><input value="SURA, BCI Seguros"><button class="btn btn-dark" style="margin-top:14px" onclick="toast('Variables guardadas')">Guardar variables</button><div style="margin-top:16px;background:var(--ivory);padding:12px;border-radius:12px;font-size:12.5px;line-height:1.6"><b>Prompt maestro del dashboard</b><br>Si quieres cambiar el diseño, copia este prompt en tu IA: “Dashboard CL Automoviles, paleta Navy #112250 / Sapphire #3B507D / Taupe #BEB7A7 / Champagne #E7E2CE / Ivory #F5F4F0, solo Manrope, bloques burbuja radio 13-16px, 7 secciones: Resumen, Inventario, Ventas, Clientes, Consignación, Financiamiento, Configuración. 42 autos precargados, 6 destacados, simulador crédito 1,59% 12-48 cuotas.”</div></div>
+</div>
+<div class="bubble" style="margin-top:14px"><h3>6 autos destacados — cambiar desde acá</h3><p class="sub">Marca / desmarca para cambiar los destacados de la web y del resumen. En esta versión demo, los destacados son fijos: R8, GLC 43, M340i, Wrangler, Grand Cherokee, i20. Para cambiarlos, edita el campo “tag” en Inventario → Editar → quita “Destacado” y ponlo en otro auto.</p></div>
+</section>
+</main>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal"><div class="modalbox"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Agregar / Editar auto</h2><button class="btn btn-light" onclick="closeModal()">✕</button></div><input type="hidden" id="editId"><label>Nombre (Marca Modelo)</label><input id="fNombre" placeholder="Ej: BMW M340i xDrive"><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label>Año</label><input id="fAnio" type="number" value="2022"></div><div><label>Km</label><input id="fKm" type="number" value="30000"></div></div><label>Precio (CLP)</label><input id="fPrecio" type="number" value="19990000"><label>Estado</label><select id="fEstado2"><option>Disponible</option><option>Reservado</option><option>Vendido</option><option>Consignación</option></select><label>Imagen (URL)</label><input id="fImg" placeholder="https://..."><label>¿Destacado?</label><select id="fTag"><option value="">No</option><option value="Destacado">Sí — Destacado</option></select><div style="display:flex;gap:10px;margin-top:16px"><button class="btn btn-dark" style="flex:1" onclick="saveCar()">Guardar auto</button><button class="btn btn-light" onclick="closeModal()">Cancelar</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+let DEFAULT_CARS = [{"id": 1, "nombre": "Audi R8 V8", "anio": 2010, "km": 62000, "precio": 89990000, "estado": "Disponible", "tag": "Destacado", "img": "https://images.unsplash.com/photo-1502877338535-766e1452684a?w=800&q=80", "dias": 4}, {"id": 2, "nombre": "Mercedes-Benz GLC 43 AMG Coupé", "anio": 2025, "km": 3500, "precio": 78990000, "estado": "Disponible", "tag": "Destacado", "img": "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=800&q=80", "dias": 7}, {"id": 3, "nombre": "BMW M340i xDrive", "anio": 2026, "km": 120, "precio": 64990000, "estado": "Disponible", "tag": "Destacado", "img": "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&q=80", "dias": 10}, {"id": 4, "nombre": "Jeep Wrangler Rubicon", "anio": 2024, "km": 18000, "precio": 47500000, "estado": "Disponible", "tag": "Destacado", "img": "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800&q=80", "dias": 13}, {"id": 5, "nombre": "Jeep Grand Cherokee Laredo", "anio": 2018, "km": 78000, "precio": 14300000, "estado": "Disponible", "tag": "Destacado", "img": "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=800&q=80", "dias": 16}, {"id": 6, "nombre": "Hyundai i20", "anio": 2020, "km": 52000, "precio": 9990000, "estado": "Disponible", "tag": "Destacado", "img": "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&q=80", "dias": 19}, {"id": 7, "nombre": "Toyota Hilux SRV", "anio": 2022, "km": 45000, "precio": 28990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800&q=80", "dias": 22}, {"id": 8, "nombre": "Ford Ranger Raptor", "anio": 2023, "km": 22000, "precio": 42990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800&q=80", "dias": 25}, {"id": 9, "nombre": "Chevrolet Silverado LT", "anio": 2021, "km": 58000, "precio": 32990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1559416523-140ddc3d5d8c?w=800&q=80", "dias": 28}, {"id": 10, "nombre": "Mazda CX-5 GT", "anio": 2022, "km": 38000, "precio": 21990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&q=80", "dias": 31}, {"id": 11, "nombre": "Kia Sportage EX", "anio": 2023, "km": 29000, "precio": 20990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=800&q=80", "dias": 34}, {"id": 12, "nombre": "Hyundai Tucson N-Line", "anio": 2023, "km": 31000, "precio": 22990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=800&q=80", "dias": 37}, {"id": 13, "nombre": "Nissan X-Trail e-Power", "anio": 2024, "km": 12000, "precio": 27990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=800&q=80", "dias": 40}, {"id": 14, "nombre": "Mitsubishi Montero Sport", "anio": 2021, "km": 67000, "precio": 24990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800&q=80", "dias": 43}, {"id": 15, "nombre": "Subaru Forester", "anio": 2022, "km": 42000, "precio": 19990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=800&q=80", "dias": 46}, {"id": 16, "nombre": "Volkswagen Golf GTI", "anio": 2021, "km": 35000, "precio": 25990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1471479917193-f00955256257?w=800&q=80", "dias": 49}, {"id": 17, "nombre": "Audi A4 S-Line", "anio": 2020, "km": 55000, "precio": 21990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1502877338535-766e1452684a?w=800&q=80", "dias": 52}, {"id": 18, "nombre": "BMW 320i M Sport", "anio": 2021, "km": 48000, "precio": 23990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&q=80", "dias": 55}, {"id": 19, "nombre": "Mercedes-Benz C200 AMG", "anio": 2021, "km": 44000, "precio": 24990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=800&q=80", "dias": 58}, {"id": 20, "nombre": "Porsche Macan", "anio": 2022, "km": 28000, "precio": 54990000, "estado": "Reservado", "tag": "", "img": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&q=80", "dias": 61}, {"id": 21, "nombre": "Tesla Model 3", "anio": 2023, "km": 18000, "precio": 34990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1560958089-b8a1929cea89?w=800&q=80", "dias": 64}, {"id": 22, "nombre": "Toyota Corolla Cross", "anio": 2023, "km": 26000, "precio": 19990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&q=80", "dias": 67}, {"id": 23, "nombre": "Honda CR-V Touring", "anio": 2022, "km": 36000, "precio": 23990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=800&q=80", "dias": 70}, {"id": 24, "nombre": "Suzuki Jimny GLX", "anio": 2023, "km": 15000, "precio": 18990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800&q=80", "dias": 73}, {"id": 25, "nombre": "Mazda MX-5 Miata", "anio": 2021, "km": 19000, "precio": 22990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=800&q=80", "dias": 76}, {"id": 26, "nombre": "Ford Mustang GT", "anio": 2020, "km": 32000, "precio": 38990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1584345604476-8ec5e12e42dd?w=800&q=80", "dias": 79}, {"id": 27, "nombre": "Chevrolet Camaro SS", "anio": 2019, "km": 41000, "precio": 35990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=800&q=80", "dias": 82}, {"id": 28, "nombre": "Jeep Compass Limited", "anio": 2022, "km": 39000, "precio": 17990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=800&q=80", "dias": 85}, {"id": 29, "nombre": "Ram 1500 Laramie", "anio": 2022, "km": 33000, "precio": 44990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800&q=80", "dias": 88}, {"id": 30, "nombre": "Toyota Land Cruiser Prado", "anio": 2021, "km": 51000, "precio": 49990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800&q=80", "dias": 6}, {"id": 31, "nombre": "Nissan Navara LE", "anio": 2022, "km": 47000, "precio": 21990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800&q=80", "dias": 9}, {"id": 32, "nombre": "Hyundai Santa Fe", "anio": 2021, "km": 58000, "precio": 20990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=800&q=80", "dias": 12}, {"id": 33, "nombre": "Kia Seltos GT", "anio": 2023, "km": 21000, "precio": 16990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?w=800&q=80", "dias": 15}, {"id": 34, "nombre": "Peugeot 3008 GT", "anio": 2022, "km": 34000, "precio": 19990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=800&q=80", "dias": 18}, {"id": 35, "nombre": "Volvo XC60 T5", "anio": 2021, "km": 46000, "precio": 28990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=800&q=80", "dias": 21}, {"id": 36, "nombre": "Audi Q5 S-Line", "anio": 2022, "km": 37000, "precio": 32990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1502877338535-766e1452684a?w=800&q=80", "dias": 24}, {"id": 37, "nombre": "BMW X3 M40i", "anio": 2022, "km": 31000, "precio": 41990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&q=80", "dias": 27}, {"id": 38, "nombre": "Mercedes-Benz GLA 200", "anio": 2021, "km": 43000, "precio": 21990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=800&q=80", "dias": 30}, {"id": 39, "nombre": "Toyota RAV4 Adventure", "anio": 2023, "km": 24000, "precio": 25990000, "estado": "Vendido", "tag": "", "img": "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&q=80", "dias": 33}, {"id": 40, "nombre": "Ford Explorer ST", "anio": 2022, "km": 38000, "precio": 37990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800&q=80", "dias": 36}, {"id": 41, "nombre": "Hyundai Kona N", "anio": 2022, "km": 27000, "precio": 21990000, "estado": "Disponible", "tag": "", "img": "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=800&q=80", "dias": 39}, {"id": 42, "nombre": "Mazda 3 GT", "anio": 2023, "km": 17000, "precio": 18990000, "estado": "Consignación", "tag": "", "img": "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&q=80", "dias": 42}];
+let cars = [];
+try{ cars = JSON.parse(localStorage.getItem('cl_cars_v1')) || JSON.parse(JSON.stringify(DEFAULT_CARS)); }catch(e){ cars = JSON.parse(JSON.stringify(DEFAULT_CARS)); }
+function saveLocal(){ localStorage.setItem('cl_cars_v1', JSON.stringify(cars)); }
+function fmt(n){ return '$' + Number(n).toLocaleString('es-CL'); }
+function toast(m){ let t=document.getElementById('toast'); t.textContent=m; t.style.display='block'; setTimeout(()=>t.style.display='none',2600); }
+function showTab(id){ document.querySelectorAll('section').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active', b.dataset.tab===id)); window.scrollTo({top:0,behavior:'smooth'}); }
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function renderTop(){
+  let total=cars.length; let valor=cars.reduce((a,c)=>a+Number(c.precio),0);
+  document.getElementById('kpiStock').textContent=total+' autos';
+  document.getElementById('kpiValor').textContent='$'+(valor/1000000).toFixed(0)+'M';
+  document.getElementById('badgeTotal').textContent=total;
+  document.getElementById('badgeInv').textContent=total;
+  let top = cars.slice(0,3);
+  document.getElementById('topList').innerHTML = top.map(c=>`<div style="border:1px solid var(--line);border-radius:14px;overflow:hidden"><img src="${c.img}" style="width:100%;height:110px;object-fit:cover"><div style="padding:10px"><b style="font-size:13px">${c.nombre}</b><div style="color:var(--mut);font-size:12px">${c.anio} • ${Number(c.km).toLocaleString('es-CL')} km</div><b style="color:var(--navy)">${fmt(c.precio)}</b></div></div>`).join('');
+}
+function filterCars(){
+  let q=(document.getElementById('q').value||'').toLowerCase();
+  let est=document.getElementById('fEstado').value;
+  let pr=document.getElementById('fPrecio').value;
+  let ord=document.getElementById('fOrden').value;
+  let list=cars.filter(c=>{
+    if(q && !c.nombre.toLowerCase().includes(q)) return false;
+    if(est && c.estado!==est) return false;
+    if(pr){ let [a,b]=pr.split('-').map(Number); if(c.precio<a||c.precio>b) return false; }
+    return true;
+  });
+  if(ord==='precio-desc') list.sort((a,b)=>b.precio-a.precio);
+  if(ord==='precio-asc') list.sort((a,b)=>a.precio-b.precio);
+  if(ord==='anio-desc') list.sort((a,b)=>b.anio-a.anio);
+  if(ord==='dias-desc') list.sort((a,b)=>b.dias-a.dias);
+  document.getElementById('countDisp').textContent=cars.filter(c=>c.estado==='Disponible').length;
+  document.getElementById('countRes').textContent=cars.filter(c=>c.estado==='Reservado').length;
+  document.getElementById('countVend').textContent=cars.filter(c=>c.estado==='Vendido').length;
+  document.getElementById('countCons').textContent=cars.filter(c=>c.estado==='Consignación').length;
+  document.getElementById('countDest').textContent=cars.filter(c=>c.tag==='Destacado').length;
+  let tb=document.getElementById('tbody');
+  document.getElementById('emptyMsg').style.display=list.length?'none':'block';
+  tb.innerHTML=list.map(c=>{
+    let pill=c.estado==='Disponible'?'ok':c.estado==='Reservado'?'warn':c.estado==='Vendido'?'sale':'cons';
+    let alert=c.dias>60?' <span style="color:#D97706;font-weight:800;font-size:11px">⚠ +60 días</span>':'';
+    return `<tr><td><div style="display:flex;gap:10px;align-items:center"><img class="thumb" src="${c.img}" onerror="this.src='https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&q=80'"><div><b>${c.nombre}</b>${c.tag?'<br><span class="pill" style="background:var(--champ)">⭐ Destacado</span>':''}</div></div></td><td>${c.anio} • ${Number(c.km).toLocaleString('es-CL')} km</td><td><b>${fmt(c.precio)}</b></td><td>${c.dias} días${alert}</td><td><span class="pill ${pill}">${c.estado}</span></td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-light" style="padding:7px 10px" onclick="editCar(${c.id})">Editar</button><button class="btn btn-light" style="padding:7px 10px" onclick="dupCar(${c.id})">Duplicar</button><button class="btn btn-light" style="padding:7px 10px" onclick="markSold(${c.id})">Vendido ✓</button><button class="btn btn-light" style="padding:7px 10px;color:#A11D21" onclick="delCar(${c.id})">Eliminar</button></div></td></tr>`;
+  }).join('');
+}
+function openModal(id){
+  document.getElementById('modal').classList.add('open');
+  if(id){ let c=cars.find(x=>x.id===id); document.getElementById('editId').value=c.id; document.getElementById('fNombre').value=c.nombre; document.getElementById('fAnio').value=c.anio; document.getElementById('fKm').value=c.km; document.getElementById('fPrecio').value=c.precio; document.getElementById('fEstado2').value=c.estado; document.getElementById('fImg').value=c.img; document.getElementById('fTag').value=c.tag||''; }
+  else{ document.getElementById('editId').value=''; document.getElementById('fNombre').value=''; document.getElementById('fAnio').value=2023; document.getElementById('fKm').value=20000; document.getElementById('fPrecio').value=19990000; document.getElementById('fImg').value='https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&q=80'; }
+}
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+function saveCar(){
+  let id=document.getElementById('editId').value;
+  let data={nombre:document.getElementById('fNombre').value||'Auto sin nombre', anio:Number(document.getElementById('fAnio').value), km:Number(document.getElementById('fKm').value), precio:Number(document.getElementById('fPrecio').value), estado:document.getElementById('fEstado2').value, img:document.getElementById('fImg').value||'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&q=80', tag:document.getElementById('fTag').value};
+  if(id){ let c=cars.find(x=>x.id==id); Object.assign(c,data); } else { data.id=Date.now(); data.dias=1; cars.unshift(data); }
+  saveLocal(); filterCars(); renderTop(); closeModal(); toast('Auto guardado ✓');
+}
+function editCar(id){ openModal(id); }
+function dupCar(id){ let c=cars.find(x=>x.id===id); let n={...c, id:Date.now(), nombre:c.nombre+' (copia)', dias:1}; cars.unshift(n); saveLocal(); filterCars(); renderTop(); toast('Duplicado ✓'); }
+function markSold(id){ let c=cars.find(x=>x.id===id); c.estado='Vendido'; saveLocal(); filterCars(); renderTop(); toast('Marcado como vendido ✓'); }
+function delCar(id){ if(!confirm('¿Eliminar este auto?')) return; cars=cars.filter(x=>x.id!==id); saveLocal(); filterCars(); renderTop(); toast('Eliminado'); }
+function resetData(){ if(!confirm('¿Restaurar los 42 autos originales?')) return; localStorage.removeItem('cl_cars_v1'); cars=JSON.parse(JSON.stringify(DEFAULT_CARS)); saveLocal(); filterCars(); renderTop(); toast('Restaurado a 42 autos'); }
+function exportCSV(){ let rows=[['Nombre','Año','Km','Precio','Estado','Días','Destacado']]; cars.forEach(c=>rows.push([c.nombre,c.anio,c.km,c.precio,c.estado,c.dias,c.tag])); let csv=rows.map(r=>r.join(',')).join('\n'); let blob=new Blob([csv],{type:'text/csv'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='cl_automoviles_inventario.csv'; a.click(); toast('CSV exportado ✓'); }
+function calc(){
+  let precio=Number(document.getElementById('simPrecio').value)||0;
+  let anio=Number(document.getElementById('simAnio').value)||2020;
+  let pie=Number(document.getElementById('simPie').value)||0;
+  let cuotas=Number(document.getElementById('simCuotas').value)||36;
+  let minPct=anio>=2016?0.20:anio>=2013?0.50:0.60;
+  let minPie=precio*minPct;
+  document.getElementById('pieMinMsg').textContent = pie < minPie ? `⚠ Pie mínimo para ${anio}: ${fmt(minPie)} (${minPct*100}%)` : `✓ Pie OK — mínimo ${fmt(minPie)} (${minPct*100}%)`;
+  let monto=Math.max(0, precio - pie - 500000);
+  let r=0.0159;
+  let cuota = monto>0 ? monto * r * Math.pow(1+r,cuotas) / (Math.pow(1+r,cuotas)-1) : 0;
+  document.getElementById('simCuota').textContent=fmt(Math.round(cuota));
+  document.getElementById('simMonto').textContent=fmt(monto);
+  document.getElementById('simTotal').textContent=fmt(Math.round(cuota*cuotas + pie));
+  document.getElementById('simPiePct').textContent = precio? ((pie/precio*100).toFixed(1)+'%') : '—';
+  document.getElementById('simDetalle').textContent=`${cuotas} cuotas • Tasa 1,59% mensual • ${document.getElementById('simFin').value} • Seguro ${document.getElementById('simSeg').value} • Descuento -$500.000 aplicado`;
+}
+renderTop(); filterCars(); calc();
+</script>
+</body>
+</html>
